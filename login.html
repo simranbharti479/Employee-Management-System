@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Employee Hub{% endblock %}
+{% block public_content %}
+<div class="login-page">
+  <div class="login-decoration decor-one"></div><div class="login-decoration decor-two"></div>
+  <div class="login-card">
+    <div class="login-brand"><span class="brand-mark">EH</span><span>Employee<span class="brand-light">Hub</span></span></div>
+    <div class="login-kicker">WORKFORCE MANAGEMENT PLATFORM</div>
+    <h1>Welcome back<span class="accent">.</span></h1>
+    <p class="muted">Sign in to manage your people and workspace.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    <form method="post" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username</label><input name="username" placeholder="Enter username" required autocomplete="username">
+      <label>Password</label><input type="password" name="password" placeholder="Enter password" required autocomplete="current-password">
+      <button class="btn btn-primary full-btn">Sign in <span>→</span></button>
+    </form>
+    <div class="demo-note"><b>Demo access</b><span>Username: admin &nbsp;·&nbsp; Password: admin123</span></div>
+    <small class="login-foot">A clean space to help your team do great work.</small>
+  </div>
+</div>
+{% endblock %}

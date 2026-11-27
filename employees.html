@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Employees · Employee Hub{% endblock %}
+{% block crumb %}PEOPLE{% endblock %}
+{% block page_heading %}Employee directory{% endblock %}
+{% block content %}
+<div class="page-intro"><div><span class="eyebrow">PEOPLE OPERATIONS</span><p>Keep your team information organized and up to date.</p></div><a class="btn btn-outline" href="{{ url_for('export_employees') }}">↓ Export CSV</a></div>
+<section class="panel form-panel">
+  <div class="panel-heading"><div><span class="eyebrow">TEAM RECORDS</span><h3>Add a team member</h3></div><span class="form-badge">NEW PROFILE</span></div>
+  <form method="post" action="{{ url_for('add_employee') }}" class="employee-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label>Employee ID *<input name="employee_code" placeholder="e.g. EMP-001" required></label>
+      <label>Full name *<input name="name" placeholder="e.g. Aanya Sharma" required></label>
+      <label>Email address *<input type="email" name="email" placeholder="name@company.com" required></label>
+      <label>Phone<input name="phone" placeholder="+91 98765 43210"></label>
+      <label>Department *<input name="department" placeholder="e.g. Engineering" required></label>
+      <label>Designation *<input name="designation" placeholder="e.g. Software Engineer" required></label>
+      <label>Monthly salary (₹) *<input type="number" min="0" step="0.01" name="salary" placeholder="45000" required></label>
+      <label>Joining date<input type="date" name="joining_date"></label>
+    </div>
+    <button class="btn btn-primary">＋ Add employee</button>
+  </form>
+</section>
+<section class="panel directory-panel">
+  <div class="panel-heading"><div><span class="eyebrow">DIRECTORY</span><h3>All employees <span class="count-bubble">{{ employees|length }}</span></h3></div></div>
+  <form class="filter-bar" method="get">
+    <div class="search-box"><span>⌕</span><input name="q" value="{{ q }}" placeholder="Search name, ID, email or role..."></div>
+    <select name="department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.department }}" {% if department == d.department %}selected{% endif %}>{{ d.department }}</option>{% endfor %}</select>
+    <button class="btn btn-dark">Filter</button><a class="btn btn-ghost" href="{{ url_for('employees') }}">Reset</a>
+  </form>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>DESIGNATION</th><th>SALARY / MONTH</th><th>JOINED</th><th>ACTIONS</th></tr></thead>
+    <tbody>
+    {% for emp in employees %}
+      <tr>
+        <td><div class="table-person"><span class="person-avatar avatar-{{ loop.index % 5 + 1 }}">{{ emp.name[:1]|upper }}</span><div><b>{{ emp.name }}</b><small>{{ emp.employee_code }} · {{ emp.email }}</small></div></div></td>
+        <td><span class="dept-chip">{{ emp.department }}</span></td><td>{{ emp.designation }}</td>
+        <td class="salary-cell">₹{{ "{:,.0f}".format(emp.salary|float) }}</td><td>{{ emp.joining_date or "—" }}</td>
+        <td><div class="action-row">
+          <button type="button" class="icon-btn" title="Edit" onclick='openEdit({{ {"id":emp.id,"employee_code":emp.employee_code,"name":emp.name,"email":emp.email,"phone":emp.phone,"department":emp.department,"designation":emp.designation,"salary":emp.salary,"joining_date":emp.joining_date}|tojson }})'>✎</button>
+          <form method="post" action="{{ url_for('delete_employee', employee_id=emp.id) }}" onsubmit="return confirm('Delete {{ emp.name|e }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn danger" title="Delete">×</button></form>
+        </div></td>
+      </tr>
+    {% else %}<tr><td colspan="6"><div class="empty-small">No matching employees. Add a profile above to get started.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<div class="modal-backdrop" id="editModal">
+ <div class="modal-card"><div class="modal-head"><div><span class="eyebrow">PROFILE SETTINGS</span><h3>Edit employee</h3></div><button class="icon-btn" type="button" onclick="closeEdit()">×</button></div>
+ <form id="editForm" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+   <label>Employee ID *<input name="employee_code" id="edit_code" required></label><label>Full name *<input name="name" id="edit_name" required></label>
+   <label>Email *<input type="email" name="email" id="edit_email" required></label><label>Phone<input name="phone" id="edit_phone"></label>
+   <label>Department *<input name="department" id="edit_department" required></label><label>Designation *<input name="designation" id="edit_designation" required></label>
+   <label>Monthly salary *<input type="number" min="0" step="0.01" name="salary" id="edit_salary" required></label><label>Joining date<input type="date" name="joining_date" id="edit_joining"></label>
+  </div><div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeEdit()">Cancel</button><button class="btn btn-primary">Save changes</button></div>
+ </form></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+function openEdit(e){
+ document.getElementById('editForm').action='/employees/'+e.id+'/edit';
+ const map={employee_code:'code',name:'name',email:'email',phone:'phone',department:'department',designation:'designation',salary:'salary',joining_date:'joining'};
+ for(const [key,suffix] of Object.entries(map)) document.getElementById('edit_'+suffix).value=e[key] ?? '';
+ document.getElementById('editModal').classList.add('open');
+}
+function closeEdit(){document.getElementById('editModal').classList.remove('open')}
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
+</script>{% endblock %}

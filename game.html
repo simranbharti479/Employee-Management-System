@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Game zone · Employee Hub{% endblock %}
+{% block crumb %}PLAYGROUND{% endblock %}
+{% block page_heading %}Take a little break{% endblock %}
+{% block content %}
+<div class="game-intro"><div><span class="eyebrow">THE EMPLOYEE HUB ARCADE</span><h1>Recharge your<br><span>brain battery.</span></h1><p>A little play can make room for a fresh perspective. Beat your high score!</p></div><div class="game-star">✦</div></div>
+<div class="game-layout">
+ <section class="panel snake-panel">
+  <div class="panel-heading"><div><span class="eyebrow">ARCADE CLASSIC</span><h3>Neon Snake</h3></div><span class="live-pill">● READY TO PLAY</span></div>
+  <div class="score-strip"><div><small>YOUR SCORE</small><b id="score">000</b></div><div><small>BEST SCORE</small><b id="best">{{ scores[0].best_score if scores else 0 }}</b></div><div><small>LEVEL</small><b id="level">01</b></div></div>
+  <div class="canvas-wrap"><canvas id="snakeCanvas" width="480" height="360"></canvas><div class="game-overlay" id="overlay"><div class="overlay-icon">🐍</div><h2>Ready, player one?</h2><p>Collect the glowing orbs. Don't hit the walls or yourself!</p><button class="btn btn-primary" id="startBtn">Start game →</button></div></div>
+  <div class="game-controls"><button class="btn btn-primary" id="restartBtn">↻ Restart</button><span>Use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or WASD to move</span></div>
+  <div class="mobile-controls"><button data-dir="up">↑</button><div><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div>
+ </section>
+ <aside class="panel leaderboard"><div class="panel-heading"><div><span class="eyebrow">HALL OF FAME</span><h3>Top scores</h3></div><span>🏆</span></div>
+ {% if scores %}{% for s in scores %}<div class="leader-row"><span class="rank">{{ "%02d"|format(loop.index) }}</span><div class="leader-avatar">{{ s.username[:1]|upper }}</div><b>{{ s.username }}</b><strong>{{ s.best_score }}</strong></div>{% endfor %}{% else %}<div class="empty-small">No scores yet. Be the first to play!</div>{% endif %}
+ <div class="tip-box"><b>✦ Pro tip</b><p>Plan your turns early. The longer your snake gets, the more carefully you'll need to move.</p></div>
+ </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='game.js') }}"></script>{% endblock %}

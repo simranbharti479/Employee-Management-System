@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Overview · Employee Hub{% endblock %}
+{% block crumb %}OVERVIEW{% endblock %}
+{% block page_heading %}Good to see you, {{ current_user|capitalize }} 👋{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div><div class="hero-tag">YOUR WORKSPACE AT A GLANCE</div><h1>Build a better<br><span>workplace.</span></h1><p>People first. Progress always. Your team operations, all in one place.</p><a class="btn btn-white" href="{{ url_for('employees') }}">Manage employees <span>→</span></a></div>
+  <div class="hero-art"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="hero-emoji">✦</div><div class="floating-chip chip-one">✧ People</div><div class="floating-chip chip-two">↗ Growth</div></div>
+</section>
+<div class="section-head"><div><span class="eyebrow">LIVE SNAPSHOT</span><h3>Workspace overview</h3></div><span class="live-pill"><i></i> Updated just now</span></div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon violet">♙</div><span class="stat-label">Total employees</span><strong>{{ total }}</strong><small>Registered team members</small></div>
+  <div class="stat-card"><div class="stat-icon blue">▤</div><span class="stat-label">Departments</span><strong>{{ departments|length }}</strong><small>Across your organization</small></div>
+  <div class="stat-card"><div class="stat-icon green">₹</div><span class="stat-label">Monthly payroll</span><strong>₹{{ "{:,.0f}".format(salary_total) }}</strong><small>Combined monthly salary</small></div>
+  <div class="stat-card"><div class="stat-icon orange">✦</div><span class="stat-label">Game zone</span><strong>Ready</strong><small>Take a quick brain break</small></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">YOUR PEOPLE</span><h3>Recently added</h3></div><a class="text-link" href="{{ url_for('employees') }}">View all →</a></div>
+    {% if recent %}
+    <div class="recent-list">{% for emp in recent %}
+      <div class="recent-row"><div class="person-avatar avatar-{{ loop.index }}">{{ emp.name[:1]|upper }}</div><div class="person-info"><b>{{ emp.name }}</b><small>{{ emp.designation }} · {{ emp.department }}</small></div><span class="person-id">{{ emp.employee_code }}</span></div>
+    {% endfor %}</div>
+    {% else %}<div class="empty-state"><div>♙</div><b>Your team starts here</b><p>Add your first employee to see the team directory come alive.</p><a class="btn btn-primary" href="{{ url_for('employees') }}">Add employee</a></div>{% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">TEAM STRUCTURE</span><h3>Departments</h3></div></div>
+    {% if departments %}
+      {% for dept in departments %}
+      <div class="dept-row"><div class="dept-label"><span>{{ dept.department }}</span><b>{{ dept.total }}</b></div><div class="progress-track"><div class="progress-fill" style="width:{{ (dept.total / total * 100) if total else 0 }}%"></div></div></div>
+      {% endfor %}
+    {% else %}<div class="empty-small">Department insights will appear when you add employees.</div>{% endif %}
+  </section>
+</div>
+<div class="panel game-promo"><div class="game-icon">🎮</div><div><span class="eyebrow">RESET YOUR FOCUS</span><h3>Ready for a quick break?</h3><p>Challenge yourself in the Snake Game and try to beat your personal best.</p></div><a class="btn btn-primary" href="{{ url_for('game') }}">Enter game zone →</a></div>
+{% endblock %}
